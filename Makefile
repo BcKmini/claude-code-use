@@ -126,9 +126,12 @@ fmt-check: ## Check formatting without modifying (CI mode)
 	bash scripts/fmt.sh --check
 
 # ─── dev helpers ───────────────────────────────────────────────────────────
-.PHONY: watch-cost env status dogfood container validate
+.PHONY: watch-cost env status dogfood container validate team
 watch-cost: ## Live cost monitor (requires claude-tools build)
 	@$(RUST_DIR)/target/release/claude-tools watch --interval 2
+
+team: ## Launch a persistent tmux-based agent team (see docs/TEAM-MODE.md)
+	@bash scripts/setup-team-tmux.sh
 
 dogfood: ## Build from source with provenance check (like claw-code)
 	@bash scripts/dogfood-build.sh

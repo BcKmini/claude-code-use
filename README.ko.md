@@ -15,7 +15,7 @@
 [![Tools](https://img.shields.io/badge/Tools-8-informational?style=flat-square)](#도구)
 [![Bilingual](https://img.shields.io/badge/Lang-EN%20%7C%20KO-orange?style=flat-square)](#)
 
-**[English README](README.md)** · **[환경 세팅](docs/SETUP.ko.md)** · **[치트시트](docs/AGENT-CHEATSHEET.ko.md)** · **[하네스 가이드](docs/HARNESS-GUIDE.ko.md)** · **[MCP 가이드](docs/MCP-GUIDE.ko.md)** · **[연동 가이드](docs/INTEGRATION.ko.md)** · **[기여 가이드](docs/CONTRIBUTING.ko.md)**
+**[English README](README.md)** · **[환경 세팅](docs/SETUP.ko.md)** · **[치트시트](docs/AGENT-CHEATSHEET.ko.md)** · **[하네스 가이드](docs/HARNESS-GUIDE.ko.md)** · **[MCP 가이드](docs/MCP-GUIDE.ko.md)** · **[팀 모드](docs/TEAM-MODE.ko.md)** · **[연동 가이드](docs/INTEGRATION.ko.md)** · **[기여 가이드](docs/CONTRIBUTING.ko.md)**
 
 </div>
 
@@ -424,6 +424,20 @@ Claude Code Environment
 
 ---
 
+## 팀 모드
+
+위의 11개 에이전트는 하나의 Claude Code 세션 안에서 Task 도구로 호출되는 일시적 서브 에이전트입니다 — 일회성 병렬 작업에는 완벽하지만, 세션이 끝나면 그 역할도 사라집니다.
+
+**팀 모드**는 각 역할에게 자신만의 tmux 파인에서 돌아가는, 오래 지속되는 `claude` 프로세스를 줘서 — 해당 역할의 `agents/NN-<role>.md`로 시드하고 — 며칠씩 켜둔 채 Claude 모바일 앱으로 원격 지휘할 수 있게 합니다.
+
+```bash
+bash scripts/setup-team-tmux.sh
+```
+
+네이티브 에이전트와 팀 모드의 선택 기준, 역할 구성 커스터마이징, 원격 제어 설정은 **[docs/TEAM-MODE.ko.md](docs/TEAM-MODE.ko.md)**를 참고하세요.
+
+---
+
 ## Makefile
 
 ```bash
@@ -436,6 +450,7 @@ make tox            # 전체 Python 테스트 매트릭스(py38-py313) + lint + 
 make msrv           # Rust 크레이트가 명시된 MSRV에서 빌드되는지 검증
 make lint           # clippy (Rust)
 make fmt            # rustfmt + ruff format (범위 한정 — CONTRIBUTING.ko.md 참고)
+make team           # tmux 팀 실행 (docs/TEAM-MODE.ko.md 참고)
 make status         # git log + 도구 설치 상태 확인
 make env            # Claude 환경 헬스체크
 make clean          # 빌드 아티팩트 제거
@@ -470,6 +485,9 @@ claude-code-use/
 │
 ├── snippets/defaults.json            ← 기본 프롬프트 템플릿 20개
 │
+├── scripts/
+│   └── setup-team-tmux.sh            ← 신규 tmux 팀 실행 스크립트
+│
 ├── tools/
 │   ├── snippet.py  ·  claude-handoff.py  ·  claude-cost.py
 │   ├── claude-review-diff.py  ·  claude-remind.py
@@ -493,6 +511,7 @@ claude-code-use/
     ├── AGENT-CHEATSHEET.md / .ko.md
     ├── HARNESS-GUIDE.md / .ko.md
     ├── MCP-GUIDE.md / .ko.md         ← 신규
+    ├── TEAM-MODE.md / .ko.md         ← 신규 tmux 팀 모드 가이드
     ├── INTEGRATION.md / .ko.md
     ├── CONTRIBUTING.md / .ko.md
     └── CLAUDE.md / .ko.md
@@ -552,6 +571,7 @@ winget install GnuWin32.Make
 | 에이전트 치트시트 | [AGENT-CHEATSHEET.ko.md](docs/AGENT-CHEATSHEET.ko.md) | [AGENT-CHEATSHEET.md](docs/AGENT-CHEATSHEET.md) |
 | 하네스 설계 가이드 | [HARNESS-GUIDE.ko.md](docs/HARNESS-GUIDE.ko.md) | [HARNESS-GUIDE.md](docs/HARNESS-GUIDE.md) |
 | MCP 서버 가이드 | [MCP-GUIDE.ko.md](docs/MCP-GUIDE.ko.md) | [MCP-GUIDE.md](docs/MCP-GUIDE.md) |
+| TMUX 팀 모드 가이드 | [TEAM-MODE.ko.md](docs/TEAM-MODE.ko.md) | [TEAM-MODE.md](docs/TEAM-MODE.md) |
 | 통합 가이드 | [INTEGRATION.ko.md](docs/INTEGRATION.ko.md) | [INTEGRATION.md](docs/INTEGRATION.md) |
 | 기여 가이드 | [CONTRIBUTING.ko.md](docs/CONTRIBUTING.ko.md) | [CONTRIBUTING.md](docs/CONTRIBUTING.md) |
 | 코딩 가이드라인 | [CLAUDE.ko.md](docs/CLAUDE.ko.md) | [CLAUDE.md](docs/CLAUDE.md) |
