@@ -20,6 +20,7 @@ from pathlib import Path
 
 LESSONS_DIR = Path.home() / ".claude" / "lessons"
 
+
 # ---------------------------------------------------------------------------
 # Color support
 # ---------------------------------------------------------------------------
@@ -28,6 +29,7 @@ def _enable_win_vt() -> None:
         return
     try:
         import ctypes
+
         k = ctypes.windll.kernel32
         k.SetConsoleMode(k.GetStdHandle(-11), 7)
     except Exception:
