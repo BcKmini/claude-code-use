@@ -15,7 +15,7 @@
 [![Tools](https://img.shields.io/badge/Tools-8-informational?style=flat-square)](#tools)
 [![Bilingual](https://img.shields.io/badge/Lang-EN%20%7C%20KO-orange?style=flat-square)](#)
 
-**[한국어 README](README.ko.md)** · **[Setup Guide](docs/SETUP.md)** · **[Cheatsheet](docs/AGENT-CHEATSHEET.md)** · **[Harness Guide](docs/HARNESS-GUIDE.md)** · **[MCP Guide](docs/MCP-GUIDE.md)** · **[Integration](docs/INTEGRATION.md)** · **[Contributing](docs/CONTRIBUTING.md)**
+**[한국어 README](README.ko.md)** · **[Setup Guide](docs/SETUP.md)** · **[Cheatsheet](docs/AGENT-CHEATSHEET.md)** · **[Harness Guide](docs/HARNESS-GUIDE.md)** · **[MCP Guide](docs/MCP-GUIDE.md)** · **[Team Mode](docs/TEAM-MODE.md)** · **[Integration](docs/INTEGRATION.md)** · **[Contributing](docs/CONTRIBUTING.md)**
 
 </div>
 
@@ -426,6 +426,20 @@ Claude Code Environment
 
 ---
 
+## Team Mode
+
+The 11 agents above run as ephemeral Task-tool sub-agents inside one Claude Code session — perfect for a one-off parallel burst, but the role dies when the session ends.
+
+**Team Mode** gives each role its own long-lived `claude` process in a dedicated tmux pane, seeded from that role's `agents/NN-<role>.md`, that you can leave running for days and drive remotely from the Claude mobile app.
+
+```bash
+bash scripts/setup-team-tmux.sh
+```
+
+See **[docs/TEAM-MODE.md](docs/TEAM-MODE.md)** for the native-vs-team tradeoffs, custom rosters, and remote-control notes.
+
+---
+
 ## Makefile
 
 ```bash
@@ -438,6 +452,7 @@ make tox            # full Python test matrix (py38-py313) + lint + fmt-check
 make msrv           # verify the Rust crate builds on its declared MSRV
 make lint           # clippy (Rust)
 make fmt            # rustfmt + ruff format (scoped — see CONTRIBUTING.md)
+make team           # launch the tmux team (see docs/TEAM-MODE.md)
 make status         # git log + tool install check
 make env            # Claude environment health check
 make clean          # remove build artifacts
@@ -481,6 +496,9 @@ Claudecode-Agent/
 ├── snippets/
 │   └── defaults.json                 ← 20 built-in prompt templates
 │
+├── scripts/
+│   └── setup-team-tmux.sh            ← NEW tmux team launcher
+│
 ├── tools/
 │   ├── snippet.py                    ← prompt manager CLI
 │   ├── claude-handoff.py             ← session continuity CLI
@@ -514,6 +532,7 @@ Claudecode-Agent/
     ├── AGENT-CHEATSHEET.md / .ko.md
     ├── HARNESS-GUIDE.md / .ko.md      ← NEW harness design guide
     ├── MCP-GUIDE.md / .ko.md          ← NEW MCP server guide
+    ├── TEAM-MODE.md / .ko.md          ← NEW tmux team mode guide
     ├── INTEGRATION.md / .ko.md
     ├── CONTRIBUTING.md / .ko.md
     └── CLAUDE.md / .ko.md
