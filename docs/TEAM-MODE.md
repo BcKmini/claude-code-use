@@ -4,7 +4,7 @@
 
 # TMUX Team Mode
 
-> *Inspired by the WikiDocs guide: "클로드 코드(Claude Code) 멀티에이전트 팀 자동화 완성 가이드" (Allen) — persistent AI teams built from Claude Code + tmux + Remote Control.*
+> *Inspired by the WikiDocs guide: ["클로드 코드(Claude Code) 멀티에이전트 팀 자동화 완성 가이드"](https://wikidocs.net/book/19736) (Allen) — persistent AI teams built from Claude Code + tmux + Remote Control.*
 
 ## Why this exists
 
@@ -15,8 +15,8 @@ Team Mode is the other end of the same idea: instead of one orchestrator calling
 | | Native agents (`agents/*.md` via Task tool) | TMUX Team Mode |
 |---|---|---|
 | Lifetime | One call, dies with the session | Persists across days |
-| Context | Shares the orchestrator's context window | Own context per pane |
-| Idle cost | Zero — only runs when invoked | Each pane is a live session, even idle |
+| Context | Isolated per call; only the result is returned to the orchestrator, then it's gone | Isolated per pane, and kept alive for as long as that pane's process runs |
+| Cost | Scoped to the one call that invoked it | Scales with how much each standing pane is actually used, not with just being open |
 | Best for | A one-off burst of parallel work inside a single task | Standing roles on a project that spans many sessions |
 | Remote control | N/A | Any pane can be driven from the Claude mobile app |
 
@@ -56,6 +56,6 @@ Each pane is nothing more than a regular long-running `claude` session, so Claud
 
 ## Known limitations
 
-- **N roles = N idle sessions.** Context and token cost scale with how many panes you leave running. Start with the 4-role default and only add more when the project is big enough to need them continuously.
+- **N roles = N standing sessions.** Keeping a pane open and idle doesn't burn tokens by itself — cost only shows up when that pane's `claude` actually does work (or runs a background feature that calls the API on its own). But N live processes is still N times the terminal/process footprint, and N times the surface area for someone to forget is running. Start with the 4-role default and only add more when the project needs them continuously.
 - `claude-cost` / `claude-handoff` currently track per-session, not per-team — there's no aggregated view across panes yet.
 - Session survival depends on tmux staying up. If you need auto-reconnect after an SSH drop or crashed tmux server, that's exactly the gap the WikiDocs guide linked above covers in its troubleshooting chapter — nothing in this repo automates it yet.

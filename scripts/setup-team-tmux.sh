@@ -45,36 +45,61 @@ mkdir -p "$TEAM_DIR"
 role_file() {
   local role="$1" f
   f="$(ls "$AGENTS_DIR"/[0-9][0-9]-"$role".md 2>/dev/null | head -1)"
-  [[ -n "$f" ]] || { echo "error: no agents/NN-$role.md found for role '$role'" >&2; exit 1; }
-  echo "$f"
+  if [[ -z "$f" ]]; then
+    echo "error: no agents/NN-$role.md found for role '$role'" >&2
+    return 1
+  fi
+  printf '%s\n' "$f"
 }
 
 # Seeds $TEAM_DIR/<role>/CLAUDE.md from the matching agents/NN-<role>.md,
 # stripping the YAML frontmatter so the pane sees plain role instructions.
+# Every failure here is explicit — nothing is masked by a later echo.
 seed_pane_dir() {
   local role="$1" src dest
-  src="$(role_file "$role")"
+  src="$(role_file "$role")" || return 1
   dest="$TEAM_DIR/$role"
-  mkdir -p "$dest"
-  awk 'BEGIN{n=0} /^---$/{n++; next} n>=2{print}' "$src" > "$dest/CLAUDE.md"
-  echo "$dest"
+  mkdir -p "$dest" || return 1
+  awk 'BEGIN{n=0} /^---$/{n++; next} n>=2{print}' "$src" > "$dest/CLAUDE.md" || return 1
+  printf '%s\n' "$dest"
 }
+
+# Seed every role's CLAUDE.md before touching tmux at all, so a bad role
+# name in TEAM_ROLES fails fast instead of leaving a half-built session.
+PANE_DIRS=()
+for role in "${ROLES[@]}"; do
+  dir="$(seed_pane_dir "$role")" || exit 1
+  PANE_DIRS+=("$dir")
+done
 
 echo "Building team '$SESSION' — roles: ${ROLES[*]}"
 
-first_dir="$(seed_pane_dir "${ROLES[0]}")"
-tmux new-session -d -s "$SESSION" -n team -c "$first_dir"
-tmux send-keys -t "${SESSION}:team.0" "claude" C-m
+# From here on we're mutating tmux state. If anything fails before the team
+# is fully up, tear down only the session this run created — don't leave a
+# half-built team behind. Once setup succeeds, drop the trap so a normal
+# `tmux detach` (or this script exiting after attaching) leaves the team
+# running, which is the whole point of Team Mode.
+cleanup_on_failure() { tmux kill-session -t "$SESSION" 2>/dev/null || true; }
+trap cleanup_on_failure ERR
 
-idx=0
-for role in "${ROLES[@]:1}"; do
-  idx=$((idx + 1))
-  dir="$(seed_pane_dir "$role")"
-  tmux split-window -t "${SESSION}:team" -c "$dir"
-  tmux send-keys -t "${SESSION}:team.${idx}" "claude" C-m
+PANE_IDS=()
+PANE_IDS+=("$(tmux new-session -d -s "$SESSION" -n team -c "${PANE_DIRS[0]}" -P -F '#{pane_id}')")
+
+for dir in "${PANE_DIRS[@]:1}"; do
+  PANE_IDS+=("$(tmux split-window -t "${SESSION}:team" -c "$dir" -P -F '#{pane_id}')")
+  # Re-tile after every split, not just at the end — splitting the same
+  # pane repeatedly without rebalancing runs out of room by the 4th or 5th
+  # role and tmux starts refusing to split further.
+  tmux select-layout -t "${SESSION}:team" tiled >/dev/null
 done
 
-tmux select-layout -t "${SESSION}:team" tiled >/dev/null
+# Address panes by the IDs tmux actually handed back, not by the
+# team.0 / team.$idx positions we assume they landed in.
+for pid in "${PANE_IDS[@]}"; do
+  tmux send-keys -t "$pid" "claude" C-m
+done
+
+trap - ERR
 
 echo "Team ready → tmux attach -t $SESSION"
 echo "Each pane's CLAUDE.md is seeded from agents/NN-<role>.md → $TEAM_DIR/<role>/CLAUDE.md"
